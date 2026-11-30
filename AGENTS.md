@@ -23,7 +23,7 @@
 
 ## Inventario Actual del Banco y Escala Oficial de Densidad (4 Niveles)
 
-- **Banco completo de `PROMPTS`:** **230 categorías activas ($\ge 400$ palabras únicas; mínimo: `405`, media: `431,65`, máximo: `810`, total: `99.280` palabras)** distribuidas en los **7 dossieres temáticos**:
+- **Banco completo de `PROMPTS`:** **230 categorías activas ($\ge 400$ palabras únicas; mínimo: `405`, media: `431,83`, máximo: `810`, total: `99.321` palabras)** distribuidas en los **7 dossieres temáticos**:
   - `gen-`: **40** categorías (`gen-001` a `gen-040`)
   - `pel-`: **32** categorías (`pel-001` a `pel-032`)
   - `dep-`: **32** categorías (`dep-001` a `dep-032`)
@@ -31,7 +31,7 @@
   - `mus-`: **32** categorías (`mus-001` a `mus-032`)
   - `pal-`: **32** categorías (`pal-001` a `pal-032`)
   - `vid-`: **30** categorías (`vid-01` a `vid-30` — Dossier Videojuegos)
-- **Calendario fijo y consolidado (`DAILY_MISSIONS`):** **60 jornadas completas guardadas (`dia1` a `dia60`)**, manteniendo inmutables los días históricos (`dia1`–`dia31`) y materializando de forma determinista sobre los 7 dossiers desde `dia32` en adelante (con relevo determinista infinito en tiempo real para cualquier día posterior).
+- **Calendario fijo y consolidado (`DAILY_MISSIONS`):** **60 jornadas completas guardadas (`dia1` a `dia60`)**, manteniendo inmutables los días ya transcurridos (`dia1`–`dia24`) y saneando/materializando con contador interno estricto de apariciones desde `dia25` en adelante (con relevo determinista infinito en tiempo real para cualquier día posterior).
 - **Escala oficial por densidad:**
   - **🟢 Completo / Activo ($\ge 400$ palabras):** Habilitada para Modo Ilimitado, Dossieres Temáticos, Expediente Diario y Archivo Histórico.
   - **🟡 Intermedio ($130\text{--}399$ palabras):** Categoría avanzada en desarrollo (bloqueada en juego hasta alcanzar 400).
@@ -46,11 +46,12 @@
   - `quitarArticulosIniciales(textoNorm)`: admite variantes con o sin artículo/determinante inicial en español e inglés (`el`, `la`, `los`, `las`, `un`, `una`, `unos`, `unas`, `al`, `del`, `the`, `a`, `an`) cuando queda una palabra de $\ge 2$ caracteres.
   - `generarVariantesNumero(textoNorm)`: acepta equivalencias regulares de singular y plural (`-s`, `-es`, `-z` ↔ `-ces`) en palabras de $\ge 4$ caracteres; se desactiva automáticamente en categorías que exigen explícitamente `"en singular"`, `"en plural"` o `"en infinitivo"`.
   - Control anti-doble puntuación por raíz canónica (`yaUsadaEnSesionActual`) dentro de la misma sesión, conservando el término original limpio al transmitir reclamaciones a Google Sheets.
-- **Generador Determinista Global y Equilibrado sobre 7 Dossiers (`generarExpedienteMixto` / `generar_expedientes_deterministas`):**
-  - Mantiene intactas e inmutables todas las jornadas ya guardadas en `DAILY_MISSIONS` (`dia1`–`dia31` y cualquier día ya consolidado).
-  - Para cualquier día nuevo, tanto `app.js` como `spyle_tool.py` ejecutan la misma función determinista con semilla matemática fija basada en el número de día (`seed = (d * 2654435761) >>> 0` con `mulberry32`), garantizando que **todos los jugadores obtengan exactamente las mismas 7 categorías cada día** sin depender de `Math.random()` ni de `localStorage`.
-  - **Reparto estricto 1×7 dossiers:** selecciona **1 categoría activa ($\ge 400$ palabras) de cada uno de los 7 dossiers** (`pel-`, `dep-`, `geo-`, `mus-`, `pal-`, `gen-`, `vid-` = 7 categorías exactas), evitando repetir categorías utilizadas en los **últimos 14 días (`N-1` a `N-14`)** (con ventana adaptativa para dossiers de menor tamaño) y sin clonar ninguna combinación previa.
-  - **Materialización permanente de días nuevos:** mediante `python -B spyle_tool.py consolidar-dias --hasta dia60` (o `generar-dias --hasta dia60`), los días nuevos generados se guardan permanentemente en `DAILY_MISSIONS` dentro de `prompts.js` sin alterar ningún día existente.
+- **Generador Determinista Global con Contador Interno Oculto sobre 7 Dossiers (`generarExpedienteMixto` / `generar_expedientes_deterministas`):**
+  - Mantiene intactas e inmutables las jornadas ya transcurridas (`dia1`–`dia24`).
+  - Lleva un **contador interno oculto de apariciones diarias** (`obtenerContadorAparicionesDiarias` en `app.js` / `conteo_apariciones` en `spyle_tool.py`) que registra las apariciones de cada categoría en el historial diario y obliga a elegir estrictamente entre las categorías con el **menor número de apariciones acumuladas** de cada dossier (equidad estricta por rondas: `max - min <= 1`).
+  - Para cualquier día nuevo (o regenerado desde `dia25`), tanto `app.js` como `spyle_tool.py` ejecutan la misma función determinista con semilla matemática fija basada en el número de día (`seed = (d * 2654435761) >>> 0` con `mulberry32`), garantizando que **todos los jugadores obtengan exactamente las mismas 7 categorías cada día** sin depender de `Math.random()` ni de `localStorage`.
+  - **Reparto estricto 1×7 dossiers:** selecciona **1 categoría activa ($\ge 400$ palabras) de cada uno de los 7 dossiers** (`pel-`, `dep-`, `geo-`, `mus-`, `pal-`, `gen-`, `vid-` = 7 categorías exactas), evitando repetir categorías utilizadas en la ronda reciente (**últimos 28 días**, adaptada al tamaño de cada dossier) y sin clonar ninguna combinación previa.
+  - **Materialización permanente de días nuevos:** mediante `python -B spyle_tool.py consolidar-dias --hasta dia60` (o con `--regenerar-desde dia25`), los días nuevos generados se guardan permanentemente en `DAILY_MISSIONS` dentro de `prompts.js`.
 - **Feedback Visual y Ergonomía Táctil:**
   - Animación progresiva de `#depth-gauge` según tramo de puntuación base (`tier-low`, `tier-mid`, `tier-high`, `tier-100`).
   - Encuadre automático ante teclado virtual (`ajustarEncuadreTeclado` con `visualViewport`).

@@ -54,7 +54,8 @@ VALID_SCORES = {10, 25, 45, 65, 85, 100}
 MIN_ACTIVE_WORDS = 400
 MAX_BACKUPS = 10
 PREFIJOS_EXPEDIENTE_MIXTO = ["pel", "dep", "geo", "mus", "pal", "gen", "vid"]
-VENTANA_ANTIRREPETICION_DIAS = 14
+VENTANA_ANTIRREPETICION_DIAS = 28
+DIA_BLINDADO_MAX = 24
 ROUNDS_PER_DAY = 7
 EPOCH_DATE = datetime.date(2026, 11, 7)
 MESES_ES_CORTOS = {
@@ -696,41 +697,6 @@ EXTRA_DAILY_MISSIONS_20_25 = [
         "nombre": "Operación Oráculo",
         "fecha": "30 nov 2026",
         "prompts": ["dep-006", "pel-006", "geo-006", "pal-006", "mus-005", "gen-006", "mus-006"],
-    }),
-    (25, {
-        "nombre": "Operación Cénit",
-        "fecha": "1 dic 2026",
-        "prompts": ["pel-007", "geo-007", "mus-007", "dep-007", "pal-007", "gen-007", "pal-008"],
-    }),
-    (26, {
-        "nombre": "Operación Ápex",
-        "fecha": "2 dic 2026",
-        "prompts": ["geo-008", "mus-008", "pal-005", "dep-008", "pel-008", "gen-005", "gen-009"],
-    }),
-    (27, {
-        "nombre": "Operación Nexo",
-        "fecha": "3 dic 2026",
-        "prompts": ["mus-009", "pal-009", "dep-009", "geo-009", "pel-009", "gen-010", "pel-010"],
-    }),
-    (28, {
-        "nombre": "Operación Prisma",
-        "fecha": "4 dic 2026",
-        "prompts": ["pal-010", "dep-010", "pel-011", "mus-010", "geo-010", "gen-011", "dep-011"],
-    }),
-    (29, {
-        "nombre": "Operación Vector",
-        "fecha": "5 dic 2026",
-        "prompts": ["dep-012", "pel-012", "geo-011", "pal-011", "mus-011", "gen-012", "geo-012"],
-    }),
-    (30, {
-        "nombre": "Operación Corona",
-        "fecha": "6 dic 2026",
-        "prompts": ["pel-013", "geo-013", "mus-012", "dep-013", "pal-012", "gen-013", "mus-013"],
-    }),
-    (31, {
-        "nombre": "Operación Faro",
-        "fecha": "7 dic 2026",
-        "prompts": ["pel-024", "dep-022", "geo-022", "mus-022", "pal-022", "gen-029", "gen-031"],
     }),
 ]
 
@@ -1817,21 +1783,54 @@ def cmd_auditar(args):
                 else:
                     print(f"  🔴 dia{dm['dia']:<2} ({dm['nombre']}) — Bloqueado ({len(slots)} incompletas: {detail})")
 
-        # Auditar reparto equilibrado sobre los 7 dossiers en dias nuevos (>= 32) y simulacion determinista
+        # Auditar contador interno oculto de apariciones y reparto equilibrado sobre los 7 dossiers
+        appearance_diff_alert = False
+        active_cat_ids = [c["id"] for c in cats if len(c["pairs"]) >= MIN_ACTIVE_WORDS]
+        conteo_actual = {cid: 0 for cid in active_cat_ids}
+        for dm in daily_missions:
+            for pid in dm["prompts"][:ROUNDS_PER_DAY]:
+                conteo_actual[pid] = conteo_actual.get(pid, 0) + 1
+
+        counts_vals = list(conteo_actual.values())
+        min_ap = min(counts_vals, default=0)
+        max_ap = max(counts_vals, default=0)
+        diff_ap = max_ap - min_ap
+        appearance_diff_alert = diff_ap > 1
+
+        freq_hist = {}
+        for v in counts_vals:
+            freq_hist[v] = freq_hist.get(v, 0) + 1
+        hist_str = ", ".join(f"{k} ap.: {freq_hist[k]} cat." for k in sorted(freq_hist))
+
+        by_pref_ap = []
+        for pref in PREFIJOS_EXPEDIENTE_MIXTO:
+            p_vals = [conteo_actual[cid] for cid in active_cat_ids if cid.startswith(pref + "-")]
+            if p_vals:
+                by_pref_ap.append(f"{pref}({min(p_vals)}..{max(p_vals)})")
+
         sim_horizon = max(max((dm["dia"] for dm in daily_missions), default=31), 60)
-        sim_days = generar_expedientes_deterministas(cats, daily_missions, sim_horizon)
+        sim_days = generar_expedientes_deterministas(cats, daily_missions, sim_horizon, blindar_hasta=DIA_BLINDADO_MAX)
         unbalanced_new_days = []
         expected_7 = set(PREFIJOS_EXPEDIENTE_MIXTO)
-        for d_num in range(32, sim_horizon + 1):
+        for d_num in range(DIA_BLINDADO_MAX + 1, sim_horizon + 1):
             p_ids = sim_days.get(d_num, [])
             prefs = {pid.split("-")[0] for pid in p_ids}
             if len(p_ids) != ROUNDS_PER_DAY or prefs != expected_7:
                 unbalanced_new_days.append((f"dia{d_num}", p_ids))
+
+        if show_dias:
+            print(f"\nContador interno oculto de apariciones diarias ({len(active_cat_ids)} categorias activas en {len(daily_missions)} dias):")
+            print(f"  - Rango global (min / max / diff) : min={min_ap} | max={max_ap} | max-min={diff_ap} " + ("-> OK (equidad estricta <= 1)" if not appearance_diff_alert else "-> [ALERTA: max - min > 1]"))
+            print(f"  - Distribucion de apariciones     : {hist_str}")
+            print(f"  - Rango por dossier               : {', '.join(by_pref_ap)}")
+
         print(
-            f"\nGenerador Determinista 7 Dossiers (dia32..dia{sim_horizon}, ventana {VENTANA_ANTIRREPETICION_DIAS} dias):\n"
+            f"\nGenerador Determinista 7 Dossiers (dia{DIA_BLINDADO_MAX + 1}..dia{sim_horizon}, ventana {VENTANA_ANTIRREPETICION_DIAS} dias):\n"
             f"  - Reparto 1x7 dossiers (pel, dep, geo, mus, pal, gen, vid): "
             + ("OK (100% equilibrado)" if not unbalanced_new_days else f"ALERTA: {unbalanced_new_days[:5]}")
         )
+    else:
+        appearance_diff_alert = False
 
     if show_incompletas:
         incomp = [c for c in cats if len(c["pairs"]) < MIN_ACTIVE_WORDS]
@@ -1841,7 +1840,7 @@ def cmd_auditar(args):
             icon = "🟡" if cnt >= 130 else ("🔴" if cnt >= 50 else "⚪")
             print(f"  {icon} {c['id']:<8} | {cnt:>3} palabras | {c['texto']}")
 
-    if duplicate_ids or missing_daily_ids or consecutive_dups or cloned_days or invalid_scores or empty_keys or not ok_prompts or not app_ok:
+    if duplicate_ids or missing_daily_ids or consecutive_dups or cloned_days or invalid_scores or empty_keys or not ok_prompts or not app_ok or appearance_diff_alert:
         sys.exit(1)
 
 
@@ -1986,14 +1985,16 @@ def formatear_fecha_dia(day_num):
     return f"{dt.day} {MESES_ES_CORTOS[dt.month]} {dt.year}"
 
 
-def generar_expedientes_deterministas(cats, daily_missions, max_day):
+def generar_expedientes_deterministas(cats, daily_missions, max_day, blindar_hasta=None):
     """
     Calcula de forma 100% determinista las 7 categorias de cada jornada desde dia 1 hasta max_day,
-    respetando de forma inmutable todas las jornadas ya guardadas en DAILY_MISSIONS y aplicando
-    exactamente el mismo algoritmo de app.js (_construirExpedienteMixtoUnico) para los dias nuevos:
+    respetando de forma inmutable las jornadas guardadas en DAILY_MISSIONS (hasta blindar_hasta
+    si se indica, o todas si es None) y aplicando exactamente el mismo algoritmo de app.js
+    (_construirExpedienteMixtoUnico) con contador interno oculto y equidad estricta por rondas:
       - 1 categoria activa (>= MIN_ACTIVE_WORDS) por cada uno de los 7 dossiers:
         pel, dep, geo, mus, pal, gen, vid.
-      - Ventana anti-repeticion de 14 dias (adaptativa si un dossier tiene <= 14 categorias).
+      - Prioriza estrictamente las categorias con menor numero de apariciones acumuladas en su dossier.
+      - Ventana anti-repeticion de 28 dias (adaptada al tamaño de cada dossier).
       - Proteccion anti-clonado frente a todas las jornadas previas.
     """
     completas = [c for c in cats if len(c["pairs"]) >= MIN_ACTIVE_WORDS]
@@ -2001,12 +2002,16 @@ def generar_expedientes_deterministas(cats, daily_missions, max_day):
         dm["dia"]: list(dm["prompts"][:ROUNDS_PER_DAY])
         for dm in daily_missions
         if len(dm.get("prompts", [])) >= ROUNDS_PER_DAY
+        and (blindar_hasta is None or dm["dia"] <= blindar_hasta)
     }
     resolved_by_day = {}
+    conteo_apariciones = {c["id"]: 0 for c in completas}
 
     for d in range(1, max_day + 1):
         if d in saved_by_day:
             resolved_by_day[d] = list(saved_by_day[d])
+            for pid in resolved_by_day[d]:
+                conteo_apariciones[pid] = conteo_apariciones.get(pid, 0) + 1
             continue
 
         seed = (d * 2654435761) & 0xFFFFFFFF
@@ -2015,11 +2020,7 @@ def generar_expedientes_deterministas(cats, daily_missions, max_day):
         excluidas_por_prefijo = {}
         for pref in PREFIJOS_EXPEDIENTE_MIXTO:
             total_pref = sum(1 for p in completas if p["id"].startswith(pref + "-"))
-            ventana_pref = (
-                VENTANA_ANTIRREPETICION_DIAS
-                if total_pref > VENTANA_ANTIRREPETICION_DIAS
-                else max(1, total_pref - 3)
-            )
+            ventana_pref = min(VENTANA_ANTIRREPETICION_DIAS, max(1, total_pref - 3))
             set_excl = set()
             min_prev_pref = max(1, d - ventana_pref)
             for prev in range(min_prev_pref, d):
@@ -2045,14 +2046,19 @@ def generar_expedientes_deterministas(cats, daily_missions, max_day):
 
         for idx_pref, pref in enumerate(PREFIJOS_EXPEDIENTE_MIXTO):
             del_prefijo = [p for p in completas if p["id"].startswith(pref + "-") and p["id"] not in usados_hoy]
-            excl_pref = excluidas_por_prefijo.get(pref, excluidas_recientes)
-            pool = [p for p in del_prefijo if p["id"] not in excl_pref]
-            if not pool:
-                pool = del_prefijo
-            if not pool:
+            if del_prefijo:
+                min_count_dossier = min(conteo_apariciones.get(p["id"], 0) for p in del_prefijo)
+                pool_min = [p for p in del_prefijo if conteo_apariciones.get(p["id"], 0) == min_count_dossier]
+            else:
                 restantes = [p for p in completas if p["id"] not in usados_hoy]
-                restantes_no_rec = [p for p in restantes if p["id"] not in excluidas_recientes]
-                pool = restantes_no_rec if restantes_no_rec else restantes
+                min_global = min((conteo_apariciones.get(p["id"], 0) for p in restantes), default=0)
+                pool_min = [p for p in restantes if conteo_apariciones.get(p["id"], 0) == min_global]
+
+            excl_pref = excluidas_por_prefijo.get(pref, excluidas_recientes)
+            pool = [p for p in pool_min if p["id"] not in excl_pref]
+            if not pool:
+                pool = pool_min
+
             if idx_pref == len(PREFIJOS_EXPEDIENTE_MIXTO) - 1 and len(seleccionadas) == ROUNDS_PER_DAY - 1 and len(pool) > 1:
                 base_ids = [p["id"] for p in seleccionadas]
                 sin_clonar = [
@@ -2070,9 +2076,11 @@ def generar_expedientes_deterministas(cats, daily_missions, max_day):
             disponibles = [p for p in completas if p["id"] not in usados_hoy]
             if not disponibles:
                 break
-            pool_comodin = [p for p in disponibles if p["id"] not in excluidas_recientes]
+            min_disp = min(conteo_apariciones.get(p["id"], 0) for p in disponibles)
+            pool_min_disp = [p for p in disponibles if conteo_apariciones.get(p["id"], 0) == min_disp]
+            pool_comodin = [p for p in pool_min_disp if p["id"] not in excluidas_recientes]
             if not pool_comodin:
-                pool_comodin = disponibles
+                pool_comodin = pool_min_disp
             base_ids = [p["id"] for p in seleccionadas]
             sin_clonar = [
                 cand for cand in pool_comodin
@@ -2085,7 +2093,10 @@ def generar_expedientes_deterministas(cats, daily_missions, max_day):
             usados_hoy.add(elegido["id"])
 
         prompts_finales = _shuffle_determinista(seleccionadas, rnd)
-        resolved_by_day[d] = [p["id"] for p in prompts_finales]
+        resolved_ids = [p["id"] for p in prompts_finales]
+        resolved_by_day[d] = resolved_ids
+        for pid in resolved_ids:
+            conteo_apariciones[pid] = conteo_apariciones.get(pid, 0) + 1
 
     return resolved_by_day
 
@@ -2113,14 +2124,16 @@ def _nombre_operacion_dia(day_num):
 
 def cmd_consolidar_dias(args):
     """
-    python -B spyle_tool.py consolidar-dias [--hasta dia60|60] [--dry-run]
+    python -B spyle_tool.py consolidar-dias [--hasta dia60|60] [--regenerar-desde dia25] [--dry-run]
     (alias: generar-dias)
     Materializa y guarda permanentemente en DAILY_MISSIONS (dentro de prompts.js) los dias nuevos
-    hasta el limite indicado usando la funcion determinista sobre los 7 dossiers activos,
-    manteniendo 100% intactos e inmutables todos los dias ya existentes en DAILY_MISSIONS.
+    hasta el limite indicado usando la funcion determinista sobre los 7 dossiers activos con contador
+    interno minimo, manteniendo 100% intactos los dias ya blindados (por defecto dia1..dia24 al
+    regenerar desde dia25, o todos los existentes si no se pasa --regenerar-desde).
     """
     dry_run = "--dry-run" in args
     target_max_day = 60
+    regen_desde = None
 
     i = 0
     while i < len(args):
@@ -2141,6 +2154,22 @@ def cmd_consolidar_dias(args):
             except ValueError:
                 print(f"[ERROR] Valor invalido para --hasta: '{a}'", file=sys.stderr)
                 sys.exit(1)
+        elif a == "--regenerar-desde" and i + 1 < len(args):
+            raw_val = re.sub(r"^dia_?", "", args[i + 1].strip(), flags=re.IGNORECASE)
+            try:
+                regen_desde = int(raw_val)
+            except ValueError:
+                print(f"[ERROR] Valor invalido para --regenerar-desde: '{args[i + 1]}'", file=sys.stderr)
+                sys.exit(1)
+            i += 2
+            continue
+        elif a.startswith("--regenerar-desde="):
+            raw_val = re.sub(r"^dia_?", "", a.split("=", 1)[1].strip(), flags=re.IGNORECASE)
+            try:
+                regen_desde = int(raw_val)
+            except ValueError:
+                print(f"[ERROR] Valor invalido para --regenerar-desde: '{a}'", file=sys.stderr)
+                sys.exit(1)
         elif not a.startswith("--"):
             raw_val = re.sub(r"^dia_?", "", a.strip(), flags=re.IGNORECASE)
             if raw_val.isdigit():
@@ -2152,30 +2181,32 @@ def cmd_consolidar_dias(args):
         content = f.read()
 
     cats, daily_missions = parse_prompts_file(content)
-    existing_days = {dm["dia"] for dm in daily_missions}
+    existing_days_map = {dm["dia"]: dm for dm in daily_missions}
+    existing_days = set(existing_days_map.keys())
     max_existing = max(existing_days, default=0)
 
     if target_max_day < max_existing:
         target_max_day = max_existing
 
-    resolved_map = generar_expedientes_deterministas(cats, daily_missions, target_max_day)
+    blindar_hasta = (regen_desde - 1) if regen_desde else None
+    resolved_map = generar_expedientes_deterministas(cats, daily_missions, target_max_day, blindar_hasta=blindar_hasta)
     missing_days = [d for d in range(1, target_max_day + 1) if d not in existing_days]
+    regen_days = [
+        d for d in range(regen_desde, target_max_day + 1)
+        if regen_desde and d in existing_days and existing_days_map[d]["prompts"][:ROUNDS_PER_DAY] != resolved_map[d]
+    ] if regen_desde else []
 
+    blindados_label = f"dia1..dia{blindar_hasta}" if blindar_hasta else f"dia1..dia{max_existing}"
     print("\n" + "=" * 72)
-    print(f"CONSOLIDACION DETERMINISTA DE JORNADAS (7 DOSSIERS · VENTANA {VENTANA_ANTIRREPETICION_DIAS} DIAS)")
+    print(f"CONSOLIDACION DETERMINISTA CON CONTADOR MINIMO (7 DOSSIERS · VENTANA {VENTANA_ANTIRREPETICION_DIAS} DIAS)")
     print("=" * 72)
-    print(f"  - Jornadas fijas/existentes blindadas : {len(existing_days)} (dia1..dia{max_existing})")
+    print(f"  - Jornadas blindadas intactas         : {blindados_label}")
     print(f"  - Horizonte solicitado (--hasta)      : dia{target_max_day}")
+    print(f"  - Jornadas existentes a regenerar     : {len(regen_days)}")
     print(f"  - Jornadas nuevas a materializar      : {len(missing_days)}")
 
-    if not missing_days:
-        print(f"\n[INFO] Todas las jornadas hasta dia{target_max_day} ya estan guardadas en DAILY_MISSIONS.")
-        sample_days = sorted(existing_days)[-10:]
-        print("\nMuestra de las ultimas jornadas consolidadas:")
-        for d in sample_days:
-            pids = resolved_map[d]
-            prefs = [pid.split("-")[0] for pid in pids]
-            print(f"  * dia{d:<3} ({formatear_fecha_dia(d):<11}): [{', '.join(pids)}] -> dossiers: {prefs}")
+    if not missing_days and not regen_days:
+        print(f"\n[INFO] Todas las jornadas hasta dia{target_max_day} ya estan actualizadas en DAILY_MISSIONS.")
         return
 
     dm_match = re.search(r"const\s+DAILY_MISSIONS\s*=\s*\{", content)
@@ -2186,12 +2217,43 @@ def cmd_consolidar_dias(args):
     if dm_close == -1:
         raise ValueError("Llave sin cerrar en DAILY_MISSIONS de prompts.js")
 
-    dm_block = content[dm_open:dm_close + 1]
+    updated = content
+
+    # 1. Regenerar prompts: [...] en las jornadas >= regen_desde sin tocar dia1..blindar_hasta
+    if regen_days:
+        for d in regen_days:
+            pids = resolved_map[d]
+            prompts_str = ", ".join(f'"{pid}"' for pid in pids)
+            dm_m_cur = re.search(r"const\s+DAILY_MISSIONS\s*=\s*\{", updated)
+            d_open_cur = dm_m_cur.end() - 1
+            d_close_cur = find_matching_brace(updated, d_open_cur)
+            dm_region = updated[d_open_cur:d_close_cur + 1]
+            id_m = re.search(rf'\bid\s*:\s*"dia_{d}"', dm_region)
+            if not id_m:
+                continue
+            block_open_rel = dm_region.rfind("{", 0, id_m.start())
+            if block_open_rel == -1:
+                continue
+            block_open_abs = d_open_cur + block_open_rel
+            block_close_abs = find_matching_brace(updated, block_open_abs)
+            if block_close_abs == -1:
+                continue
+            day_block = updated[block_open_abs:block_close_abs + 1]
+            new_day_block = re.sub(r'prompts\s*:\s*\[[^\]]*\]', f'prompts: [{prompts_str}]', day_block, count=1)
+            updated = updated[:block_open_abs] + new_day_block + updated[block_close_abs + 1:]
+            prefs = [pid.split("-")[0] for pid in pids]
+            print(f"  ~ dia{d:<3} ({existing_days_map[d]['nombre']:<20}) -> [{', '.join(pids)}] (7 dossiers: {len(set(prefs))}/7)")
+
+    # 2. Insertar jornadas nuevas que faltaran en DAILY_MISSIONS
+    dm_match_ins = re.search(r"const\s+DAILY_MISSIONS\s*=\s*\{", updated)
+    dm_open_ins = dm_match_ins.end() - 1
+    dm_close_ins = find_matching_brace(updated, dm_open_ins)
+    dm_block_ins = updated[dm_open_ins:dm_close_ins + 1]
     new_entries = []
     created_days = []
 
     for d in missing_days:
-        if re.search(rf'\bid\s*:\s*"dia_{d}"', dm_block):
+        if re.search(rf'\bid\s*:\s*"dia_{d}"', dm_block_ins):
             continue
         pids = resolved_map[d]
         nombre_op = _nombre_operacion_dia(d)
@@ -2216,12 +2278,11 @@ def cmd_consolidar_dias(args):
         print("\n[DRY-RUN] Simulacion completada sin modificar prompts.js.")
         return
 
-    updated = content
     if new_entries:
-        inner = content[dm_open + 1:dm_close].rstrip()
+        inner = updated[dm_open_ins + 1:dm_close_ins].rstrip()
         sep = "\n" if inner.endswith(",") else ",\n"
         replacement_block = "{" + inner + sep + ",\n".join(new_entries) + "\n}"
-        updated = content[:dm_open] + replacement_block + content[dm_close + 1:]
+        updated = updated[:dm_open_ins] + replacement_block + updated[dm_close_ins + 1:]
 
     dm_match2 = re.search(r"const\s+DAILY_MISSIONS\s*=\s*\{", updated)
     dm_open2 = dm_match2.end() - 1
@@ -2248,7 +2309,7 @@ def cmd_consolidar_dias(args):
         updated = updated[:insert_pos] + prefix + "\n".join(missing_aliases) + "\n" + updated[insert_pos:]
 
     guardar_prompts_seguro(prompts_path, updated)
-    print(f"\n[OK] Se materializaron y guardaron {len(created_days)} jornadas nuevas en DAILY_MISSIONS (hasta dia{target_max_day}).")
+    print(f"\n[OK] Actualizado DAILY_MISSIONS hasta dia{target_max_day} (regeneradas: {len(regen_days)}, nuevas: {len(created_days)}).")
 
 
 DENSITY_BATCH_1_DATA = {

@@ -1979,7 +1979,7 @@ function renderArchives() {
 
 /* ===================== ESTRUCTURA DE RETOS DIARIOS, GENERADOR INFINITO Y CALENDARIO ===================== */
 const PREFIJOS_EXPEDIENTE_MIXTO = ["pel", "dep", "geo", "mus", "pal", "gen", "vid"];
-const VENTANA_ANTIRREPETICION_DIAS = 14;
+const VENTANA_ANTIRREPETICION_DIAS = 28;
 const cacheExpedientesMixtos = new Map();
 
 function normalizarNumeroDia(day = dayNumber()) {
@@ -2014,6 +2014,27 @@ function dateForDay(d) {
   return dt.toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
 }
 
+/** Contador interno oculto de apariciones acumuladas por categoría hasta el día indicado (exclusivo). */
+function obtenerContadorAparicionesDiarias(hastaDiaExclusivo = dayNumber()) {
+  const limite = normalizarNumeroDia(hastaDiaExclusivo);
+  const completas = (typeof PROMPTS !== "undefined" ? PROMPTS : []).filter(esCategoriaCompleta);
+  const conteo = {};
+  for (const cat of completas) {
+    conteo[cat.id] = 0;
+  }
+  for (let prev = 1; prev < limite; prev++) {
+    const manualPrev = obtenerMisionManual(prev);
+    const cachedPrev = !manualPrev ? cacheExpedientesMixtos.get(prev) : null;
+    const prevIds = manualPrev ? manualPrev.prompts : (cachedPrev ? cachedPrev.prompts : []);
+    if (!Array.isArray(prevIds)) continue;
+    for (let i = 0; i < Math.min(ROUNDS, prevIds.length); i++) {
+      const pid = prevIds[i];
+      if (pid) conteo[pid] = (conteo[pid] || 0) + 1;
+    }
+  }
+  return conteo;
+}
+
 function _construirExpedienteMixtoUnico(d) {
   const completas = (typeof PROMPTS !== "undefined" ? PROMPTS : []).filter(esCategoriaCompleta);
   if (completas.length === 0) {
@@ -2034,15 +2055,14 @@ function _construirExpedienteMixtoUnico(d) {
   const seed = (d * 2654435761) >>> 0;
   const rnd = mulberry32(seed);
 
-  // Recopilar categorías aparecidas en los últimos 14 días (N-1 hasta N-14)
-  // Para dossiers cuyo tamaño total sea <= VENTANA_ANTIRREPETICION_DIAS (ej. vid con 10 categorías),
-  // aplica ventana adaptativa max(1, min(VENTANA_ANTIRREPETICION_DIAS, totalDossier - 3)) para no agotar el pool
+  // Contador interno oculto acumulado hasta d - 1 para equidad estricta por rondas
+  const conteoApariciones = obtenerContadorAparicionesDiarias(d);
+
+  // Ventana anti-repetición de ronda completa reciente (28 días adaptada al tamaño de cada dossier)
   const excluidasPorPrefijo = {};
   for (const pref of PREFIJOS_EXPEDIENTE_MIXTO) {
     const totalPref = completas.filter((p) => String(p.id).startsWith(pref + "-")).length;
-    const ventanaPref = totalPref > VENTANA_ANTIRREPETICION_DIAS
-      ? VENTANA_ANTIRREPETICION_DIAS
-      : Math.max(1, totalPref - 3);
+    const ventanaPref = Math.min(VENTANA_ANTIRREPETICION_DIAS, Math.max(1, totalPref - 3));
     const setExcl = new Set();
     const minPrevPref = Math.max(1, d - ventanaPref);
     for (let prev = minPrevPref; prev < d; prev++) {
@@ -2079,18 +2099,24 @@ function _construirExpedienteMixtoUnico(d) {
   const seleccionadas = [];
   const usadosHoy = new Set();
 
-  // Rondas 1-7: 1 categoría completa por cada uno de los 7 dossiers activos (pel-, dep-, geo-, mus-, pal-, gen-, vid-)
+  // Rondas 1-7: 1 categoría completa por cada uno de los 7 dossiers (priorizando contador mínimo estricto)
   for (let idxPref = 0; idxPref < PREFIJOS_EXPEDIENTE_MIXTO.length; idxPref++) {
     const pref = PREFIJOS_EXPEDIENTE_MIXTO[idxPref];
     const delPrefijo = completas.filter((p) => String(p.id).startsWith(pref + "-") && !usadosHoy.has(p.id));
-    const exclPref = excluidasPorPrefijo[pref] || excluidasRecientes;
-    let pool = delPrefijo.filter((p) => !exclPref.has(p.id));
-    if (pool.length === 0) pool = delPrefijo;
-    if (pool.length === 0) {
+    let poolMin = [];
+    if (delPrefijo.length > 0) {
+      const minCountDossier = Math.min(...delPrefijo.map((p) => conteoApariciones[p.id] || 0));
+      poolMin = delPrefijo.filter((p) => (conteoApariciones[p.id] || 0) === minCountDossier);
+    } else {
       const restantes = completas.filter((p) => !usadosHoy.has(p.id));
-      const restantesNoRecientes = restantes.filter((p) => !excluidasRecientes.has(p.id));
-      pool = restantesNoRecientes.length > 0 ? restantesNoRecientes : restantes;
+      const minGlobal = restantes.length > 0 ? Math.min(...restantes.map((p) => conteoApariciones[p.id] || 0)) : 0;
+      poolMin = restantes.filter((p) => (conteoApariciones[p.id] || 0) === minGlobal);
     }
+
+    const exclPref = excluidasPorPrefijo[pref] || excluidasRecientes;
+    let pool = poolMin.filter((p) => !exclPref.has(p.id));
+    if (pool.length === 0) pool = poolMin;
+
     if (idxPref === PREFIJOS_EXPEDIENTE_MIXTO.length - 1 && seleccionadas.length === ROUNDS - 1 && pool.length > 1) {
       const baseIds = seleccionadas.map((p) => p.id);
       const sinClonarDia = pool.filter((cand) => {
@@ -2111,8 +2137,10 @@ function _construirExpedienteMixtoUnico(d) {
     const disponibles = completas.filter((p) => !usadosHoy.has(p.id));
     if (disponibles.length === 0) break;
 
-    let poolComodin = disponibles.filter((p) => !excluidasRecientes.has(p.id));
-    if (poolComodin.length === 0) poolComodin = disponibles;
+    const minDisp = Math.min(...disponibles.map((p) => conteoApariciones[p.id] || 0));
+    const poolMinDisp = disponibles.filter((p) => (conteoApariciones[p.id] || 0) === minDisp);
+    let poolComodin = poolMinDisp.filter((p) => !excluidasRecientes.has(p.id));
+    if (poolComodin.length === 0) poolComodin = poolMinDisp;
 
     const baseIds = seleccionadas.map((p) => p.id);
     const sinClonarDia = poolComodin.filter((cand) => {

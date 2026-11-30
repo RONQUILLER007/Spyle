@@ -35,12 +35,12 @@ El sistema utiliza una función canónica compartida de iconos tanto en las tarj
 
 ## 🛠️ Modos de Juego y Navegación
 
-1. **Expediente Diario (días fijos blindados + consolidación y generador infinito determinista sobre 7 dossiers):**
-   - `DAILY_MISSIONS` conserva blindadas e inmutables todas las jornadas históricas (`dia1` a `dia31`) y las jornadas ya materializadas (`dia32` a `dia60`), ofreciendo **7 retos temáticos cada 24 horas idénticos para todos los jugadores**.
-   - Para cualquier jornada nueva (y en la consolidación con `python -B spyle_tool.py consolidar-dias --hasta dia60`), un **generador determinista compartido entre `app.js` y `spyle_tool.py` (`mulberry32` con semilla fija del día `seed = (d * 2654435761) >>> 0`)** selecciona **1 categoría activa ($\ge 400$ palabras) de cada uno de los 7 dossiers activos** (`pel-`, `dep-`, `geo-`, `mus-`, `pal-`, `gen-`, `vid-` = **7 categorías exactas**), excluyendo las categorías aparecidas en los **últimos 14 días (`N-1` a `N-14`)** (con ventana adaptativa en dossiers de menor tamaño) y sin clonar ningún día previo ni depender de `Math.random()` o `localStorage`.
+1. **Expediente Diario (días fijos blindados + contador interno mínimo y generador infinito sobre 7 dossiers):**
+   - `DAILY_MISSIONS` conserva blindadas e inmutables las jornadas ya transcurridas (`dia1` a `dia24`) y consolida las jornadas saneadas (`dia25` a `dia60`), ofreciendo **7 retos temáticos cada 24 horas idénticos para todos los jugadores**.
+   - Para cualquier jornada desde `dia25` (y en la consolidación con `python -B spyle_tool.py consolidar-dias`), un **generador determinista compartido entre `app.js` y `spyle_tool.py` (`mulberry32` con semilla fija `seed = (d * 2654435761) >>> 0`)** mantiene un **contador interno oculto de apariciones** para seleccionar estrictamente entre las categorías con menor número de apariciones acumuladas en cada uno de los **7 dossiers activos** (`pel-`, `dep-`, `geo-`, `mus-`, `pal-`, `gen-`, `vid-` = **7 categorías exactas**, equidad `max - min <= 1`), prohibiendo repetir categorías de la ronda reciente (**28 días**, adaptada al tamaño de cada dossier) y sin clonar días previos ni depender de `Math.random()` o `localStorage`.
    - Tanto los días guardados en `DAILY_MISSIONS` como los generados determinísticamente en vivo guardan progreso, puntuación y estado de reclamaciones en `localStorage`.
 2. **Entrenamiento Ilimitado:** Rondas infinitas no repetitivas seleccionadas aleatoriamente entre las **230 categorías activas** ($\ge 400$ palabras únicas), con comodín deshabilitado para entrenamiento puro.
-3. **Dossieres de Campo Temáticos (230 categorías · 99.280 palabras calibradas):** Expedientes clasificados agrupados en **7 áreas** del conocimiento (100 % activas con **mínimo 405**, **media 431,65** y **máximo 810** palabras por categoría):
+3. **Dossieres de Campo Temáticos (230 categorías · 99.321 palabras calibradas):** Expedientes clasificados agrupados en **7 áreas** del conocimiento (100 % activas con **mínimo 405**, **media 431,83** y **máximo 810** palabras por categoría):
    - *General y Miscelánea* (`gen-`): 40 categorías (`gen-001` a `gen-040`)
    - *Palabras y Lenguaje* (`pal-`): 32 categorías (`pal-001` a `pal-032`)
    - *Películas y Cine* (`pel-`): 32 categorías (`pel-001` a `pel-032`)
@@ -89,10 +89,10 @@ El umbral mínimo oficial para habilitar una categoría en juego es **`MIN_PALAB
 
 - **Estado actual verificado del banco (`230/230` categorías activas):**
   - **Mínimo por categoría:** `405` palabras únicas (`0` categorías por debajo de `400`)
-  - **Media global:** `431,65` palabras por categoría
+  - **Media global:** `431,83` palabras por categoría
   - **Máximo por categoría:** `810` palabras únicas
-  - **Total acumulado en `PROMPTS`:** `99.280` respuestas calibradas en español/inglés
-  - **Integridad estructural y DOM:** `0` IDs duplicados, `0` referencias huérfanas en `60/60` días guardados (`dia1`–`dia60`), `0` días consecutivos repetidos o clonados, reparto `1×7` dossiers verificado y **`115/115` IDs DOM** verificados entre `app.js` e `index.html`.
+  - **Total acumulado en `PROMPTS`:** `99.321` respuestas calibradas en español/inglés
+  - **Integridad estructural y DOM:** `0` IDs duplicados, `0` referencias huérfanas en `60/60` días guardados (`dia1`–`dia60`), equidad estricta en contador interno de apariciones (`min=1`, `max=2`, `max-min=1`), `0` días consecutivos repetidos o clonados, reparto `1×7` dossiers verificado y **`115/115` IDs DOM** verificados entre `app.js` e `index.html`.
 
 - 🟢 **Completo / Activo ($\ge 400$ palabras):** Habilitada en Modo Ilimitado, Dossieres, Expediente Diario y Archivo Histórico.
 - 🟡 **Intermedio ($130\text{--}399$ palabras):** Categoría avanzada en desarrollo (bloqueada en juego).
@@ -119,7 +119,7 @@ Para garantizar una evaluación justa, rápida y tolerante al español e inglés
 Utilidad única y reutilizable para gestionar `prompts.js` con respaldo automático previo en `.backups/`, normalización estricta (`ñ` intacta, sin tildes vocálicas), validación de puntuaciones `{10, 25, 45, 65, 85, 100}`, regla anti-duplicados y rollback automático si falla la verificación sintáctica o estructural:
 
 - `python -B spyle_tool.py auditar` *(y `auditar --incompletas --dias`)*: audita las 230 categorías, estadísticas `min / media / max / total`, las 15 categorías de menor densidad, integridad de las jornadas en `DAILY_MISSIONS`, reparto equilibrado `1×7` dossiers, sintaxis de `prompts.js` y `app.js` y coincidencia de los `115/115` IDs DOM con `index.html`.
-- `python -B spyle_tool.py consolidar-dias --hasta dia60` *(o `generar-dias --hasta dia60`)*: materializa y guarda permanentemente en `DAILY_MISSIONS` dentro de `prompts.js` los días nuevos hasta el horizonte indicado con reparto determinista `1×7` dossiers y ventana de 14 días, sin modificar jamás ningún día ya existente.
+- `python -B spyle_tool.py consolidar-dias --hasta dia60` *(o `generar-dias --hasta dia60`)*: materializa y guarda permanentemente en `DAILY_MISSIONS` dentro de `prompts.js` los días nuevos hasta el horizonte indicado con contador interno mínimo, reparto determinista `1×7` dossiers y ventana de 28 días.
 - `python -B spyle_tool.py normalizar`: normaliza claves, corrige puntuaciones heredadas fuera de escala y fusiona duplicados preservando la `ñ`.
 - `python -B spyle_tool.py bulk lote.json --cleanup`: importación masiva agrupada por puntuación (formato recomendado) con borrado automático del lote temporal al finalizar.
 - `python -B spyle_tool.py importar lote.json --cleanup`: importación por mapa palabra→puntuación y limpieza automática del JSON.
@@ -147,8 +147,8 @@ Cuando un jugador introduce un término no reconocido que considera válido:
 | :--- | :--- |
 | `index.html` | Terminal táctica, cabecera, modales y recursos con cache-busting (`?v=1.2`) |
 | `style.css` | Estética Guerra Fría, animaciones de `#depth-gauge` (`tier-*`) y soporte `--keyboard-offset` |
-| `app.js` | Motor de juego, normalización morfológica, generador diario determinista (`1×7` dossiers, ventana 14 días), logros y UX |
-| `prompts.js` | Banco `PROMPTS` (230 categorías, 99.280 respuestas) y `DAILY_MISSIONS` (`dia1`–`dia60` consolidados) |
+| `app.js` | Motor de juego, normalización morfológica, generador diario determinista (`1×7` dossiers, contador mínimo y ventana 28 días), logros y UX |
+| `prompts.js` | Banco `PROMPTS` (230 categorías, 99.321 respuestas) y `DAILY_MISSIONS` (`dia1`–`dia60` consolidados) |
 | `favicon.jpg` | Recurso gráfico e icono de la aplicación |
 | `spyle_tool.py` | CLI oficial de auditoría, consolidación de días (`consolidar-dias` / `generar-dias`), normalización, búsqueda e importación |
 | `AGENTS.md` | Reglas operativas permanentes para agentes y protocolo obligatorio de cierre Git |
@@ -159,7 +159,7 @@ Cuando un jugador introduce un término no reconocido que considera válido:
 
 - **Repositorio remoto:** `https://github.com/RONQUILLER007/Spyle.git` (rama principal `main`).
 - **Doble garantía de disponibilidad diaria (Estática en `prompts.js` + Determinista en `app.js`):**
-  1. **En vivo en el cliente (`app.js`):** Si se supera el último día materializado en `DAILY_MISSIONS`, `generarExpedienteMixto(day)` calcula en tiempo real exactamente el mismo set de 7 categorías (1 por dossier, semilla `mulberry32((d * 2654435761) >>> 0)`, ventana 14 días) en todos los navegadores sin requerir servidor ni cron externo.
+  1. **En vivo en el cliente (`app.js`):** Si se supera el último día materializado en `DAILY_MISSIONS`, `generarExpedienteMixto(day)` calcula en tiempo real exactamente el mismo set de 7 categorías (1 por dossier, contador interno mínimo, semilla `mulberry32((d * 2654435761) >>> 0)`, ventana 28 días) en todos los navegadores sin requerir servidor ni cron externo.
   2. **Materialización permanente en `prompts.js` (`spyle_tool.py`):** Ejecutar `python -B spyle_tool.py consolidar-dias --hasta dia<N>` (o `generar-dias --hasta dia<N>`) congela y guarda en `DAILY_MISSIONS` dentro de `prompts.js` todas las jornadas nuevas hasta `dia<N>` usando exactamente el mismo algoritmo determinista, blindando para siempre las jornadas ya existentes.
 - **Automatización Git (`AGENTS.md`):** tras cualquier modificación, consolidación de días o ampliación del banco dentro de `Spyle/` y una vez superada la auditoría (`python -B spyle_tool.py auditar` con `0` errores), se ejecuta automáticamente `git status`, `git add -A`, `git commit -m "<mensaje descriptivo>"` y `git push origin main` respetando `.gitignore`.
 - **GitHub Pages (sin necesidad de `.github/workflows` YAML):** al tratarse de una aplicación estática pura en la raíz del repositorio, el despliegue continuo opera directamente desde **Settings → Pages → Build and deployment → Source: `Deploy from a branch` → Branch: `main` / `(root)`**; cada `git push origin main` publica al instante los nuevos días consolidados y el banco actualizado, manteniendo control de caché en `Spyle/index.html`:

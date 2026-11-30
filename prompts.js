@@ -195,252 +195,252 @@ const DAILY_MISSIONS = {
     dia: 25,
     nombre: "Operación Cénit",
     fecha: "1 dic 2026",
-    prompts: ["pel-007", "geo-007", "mus-007", "dep-007", "pal-007", "gen-007", "pal-008"]
+    prompts: ["gen-030", "pel-025", "mus-026", "geo-027", "dep-031", "pal-029", "vid-16"]
   },
   26: {
     id: "dia_26",
     dia: 26,
     nombre: "Operación Ápex",
     fecha: "2 dic 2026",
-    prompts: ["geo-008", "mus-008", "pal-005", "dep-008", "pel-008", "gen-005", "gen-009"]
+    prompts: ["dep-026", "geo-032", "pal-032", "mus-022", "gen-029", "vid-10", "pel-031"]
   },
   27: {
     id: "dia_27",
     dia: 27,
     nombre: "Operación Nexo",
     fecha: "3 dic 2026",
-    prompts: ["mus-009", "pal-009", "dep-009", "geo-009", "pel-009", "gen-010", "pel-010"]
+    prompts: ["vid-01", "geo-030", "dep-028", "pel-029", "gen-036", "pal-027", "mus-029"]
   },
   28: {
     id: "dia_28",
     dia: 28,
     nombre: "Operación Prisma",
     fecha: "4 dic 2026",
-    prompts: ["pal-010", "dep-010", "pel-011", "mus-010", "geo-010", "gen-011", "dep-011"]
+    prompts: ["pal-024", "geo-023", "vid-22", "pel-027", "gen-034", "dep-024", "mus-030"]
   },
   29: {
     id: "dia_29",
     dia: 29,
     nombre: "Operación Vector",
     fecha: "5 dic 2026",
-    prompts: ["dep-012", "pel-012", "geo-011", "pal-011", "mus-011", "gen-012", "geo-012"]
+    prompts: ["pel-023", "pal-022", "gen-032", "dep-032", "geo-028", "vid-06", "mus-023"]
   },
   30: {
     id: "dia_30",
     dia: 30,
     nombre: "Operación Corona",
     fecha: "6 dic 2026",
-    prompts: ["pel-013", "geo-013", "mus-012", "dep-013", "pal-012", "gen-013", "mus-013"]
+    prompts: ["pel-024", "dep-025", "vid-14", "geo-031", "gen-031", "pal-026", "mus-027"]
   },
   31: {
     id: "dia_31",
     dia: 31,
     nombre: "Operación Faro",
     fecha: "7 dic 2026",
-    prompts: ["pel-024", "dep-022", "geo-022", "mus-022", "pal-022", "gen-029", "gen-031"]
+    prompts: ["gen-039", "pel-030", "vid-20", "pal-025", "dep-022", "geo-029", "mus-025"]
   },
   32: {
     id: "dia_32",
     dia: 32,
     nombre: "Operación Bastión",
     fecha: "8 dic 2026",
-    prompts: ["vid-11", "dep-024", "geo-014", "pal-032", "gen-032", "mus-014", "pel-032"]
+    prompts: ["vid-18", "dep-027", "geo-022", "pal-031", "gen-038", "mus-024", "pel-032"]
   },
   33: {
     id: "dia_33",
     dia: 33,
     nombre: "Operación Centinela",
     fecha: "9 dic 2026",
-    prompts: ["geo-017", "pal-019", "gen-022", "vid-02", "pel-017", "dep-019", "mus-027"]
+    prompts: ["geo-024", "pal-028", "gen-035", "vid-03", "pel-022", "dep-029", "mus-031"]
   },
   34: {
     id: "dia_34",
     dia: 34,
     nombre: "Operación Égida",
     fecha: "10 dic 2026",
-    prompts: ["pel-021", "mus-032", "geo-015", "vid-01", "dep-027", "pal-024", "gen-018"]
+    prompts: ["pel-026", "mus-032", "geo-025", "vid-02", "dep-030", "pal-030", "gen-033"]
   },
   35: {
     id: "dia_35",
     dia: 35,
     nombre: "Operación Quimera",
     fecha: "11 dic 2026",
-    prompts: ["geo-025", "gen-019", "mus-018", "dep-018", "pel-020", "pal-025", "vid-14"]
+    prompts: ["geo-026", "gen-037", "mus-028", "dep-023", "pel-028", "pal-023", "vid-23"]
   },
   36: {
     id: "dia_36",
     dia: 36,
     nombre: "Operación Esfinge",
     fecha: "12 dic 2026",
-    prompts: ["pal-015", "vid-06", "geo-030", "pel-015", "mus-001", "dep-030", "gen-008"]
+    prompts: ["pal-010", "vid-09", "geo-028", "pel-014", "mus-008", "dep-029", "gen-040"]
   },
   37: {
     id: "dia_37",
     dia: 37,
     nombre: "Operación Obelisco",
     fecha: "13 dic 2026",
-    prompts: ["pal-017", "gen-016", "pel-030", "dep-020", "vid-10", "mus-017", "geo-019"]
+    prompts: ["pal-005", "gen-012", "pel-030", "dep-019", "vid-15", "mus-015", "geo-015"]
   },
   38: {
     id: "dia_38",
     dia: 38,
     nombre: "Operación Péndulo",
     fecha: "14 dic 2026",
-    prompts: ["vid-16", "pel-029", "gen-028", "pal-002", "mus-029", "dep-029", "geo-028"]
+    prompts: ["vid-25", "pel-007", "gen-017", "pal-007", "mus-007", "dep-007", "geo-007"]
   },
   39: {
     id: "dia_39",
     dia: 39,
     nombre: "Operación Vértigo",
     fecha: "15 dic 2026",
-    prompts: ["pel-018", "vid-17", "geo-001", "gen-025", "pal-030", "dep-032", "mus-016"]
+    prompts: ["pel-008", "vid-26", "geo-008", "gen-020", "pal-008", "dep-008", "mus-018"]
   },
   40: {
     id: "dia_40",
     dia: 40,
     nombre: "Operación Cobalto",
     fecha: "16 dic 2026",
-    prompts: ["vid-08", "geo-032", "dep-028", "gen-033", "mus-021", "pal-014", "pel-002"]
+    prompts: ["vid-12", "geo-010", "dep-010", "gen-028", "mus-010", "pal-009", "pel-009"]
   },
   41: {
     id: "dia_41",
     dia: 41,
     nombre: "Operación Meridiano II",
     fecha: "17 dic 2026",
-    prompts: ["vid-04", "pel-031", "dep-001", "mus-015", "geo-005", "pal-027", "gen-007"]
+    prompts: ["vid-05", "pel-011", "dep-009", "mus-009", "geo-009", "pal-011", "gen-013"]
   },
   42: {
     id: "dia_42",
     dia: 42,
     nombre: "Operación Relámpago",
     fecha: "18 dic 2026",
-    prompts: ["dep-009", "gen-035", "mus-023", "vid-07", "pal-021", "pel-008", "geo-031"]
+    prompts: ["dep-011", "gen-023", "mus-012", "vid-11", "pal-012", "pel-012", "geo-013"]
   },
   43: {
     id: "dia_43",
     dia: 43,
     nombre: "Operación Astrolabio",
     fecha: "19 dic 2026",
-    prompts: ["gen-027", "vid-18", "dep-006", "geo-002", "pel-010", "pal-006", "mus-030"]
+    prompts: ["gen-019", "vid-27", "dep-012", "geo-011", "pel-010", "pal-013", "mus-014"]
   },
   44: {
     id: "dia_44",
     dia: 44,
     nombre: "Operación Bóveda",
     fecha: "20 dic 2026",
-    prompts: ["geo-003", "mus-019", "pal-013", "gen-017", "vid-15", "pel-027", "dep-004"]
+    prompts: ["geo-012", "mus-013", "pal-014", "gen-016", "vid-28", "pel-016", "dep-013"]
   },
   45: {
     id: "dia_45",
     dia: 45,
     nombre: "Operación Criptograma",
     fecha: "21 dic 2026",
-    prompts: ["geo-023", "mus-031", "dep-011", "pal-007", "pel-003", "gen-034", "vid-03"]
+    prompts: ["geo-017", "mus-017", "dep-015", "pal-015", "pel-013", "gen-024", "vid-04"]
   },
   46: {
     id: "dia_46",
     dia: 46,
     nombre: "Operación Dédalo",
     fecha: "22 dic 2026",
-    prompts: ["gen-038", "pal-016", "mus-024", "vid-12", "geo-011", "dep-021", "pel-011"]
+    prompts: ["gen-025", "pal-017", "mus-016", "vid-19", "geo-016", "dep-017", "pel-017"]
   },
   47: {
     id: "dia_47",
     dia: 47,
     nombre: "Operación Escorpión",
     fecha: "23 dic 2026",
-    prompts: ["gen-014", "pel-022", "vid-11", "geo-018", "pal-010", "dep-024", "mus-013"]
+    prompts: ["gen-014", "pel-019", "vid-17", "geo-019", "pal-016", "dep-020", "mus-019"]
   },
   48: {
     id: "dia_48",
     dia: 48,
     nombre: "Operación Fénix",
     fecha: "24 dic 2026",
-    prompts: ["geo-027", "vid-20", "dep-016", "pal-001", "gen-015", "mus-008", "pel-013"]
+    prompts: ["geo-021", "vid-30", "dep-018", "pal-019", "gen-011", "mus-020", "pel-018"]
   },
   49: {
     id: "dia_49",
     dia: 49,
     nombre: "Operación Góndola",
     fecha: "25 dic 2026",
-    prompts: ["geo-013", "pel-021", "vid-09", "dep-002", "pal-023", "gen-039", "mus-022"]
+    prompts: ["geo-018", "pel-020", "vid-21", "dep-014", "pal-020", "gen-026", "mus-021"]
   },
   50: {
     id: "dia_50",
     dia: 50,
     nombre: "Operación Hélice",
     fecha: "26 dic 2026",
-    prompts: ["geo-006", "mus-009", "gen-018", "vid-19", "dep-012", "pel-019", "pal-024"]
+    prompts: ["geo-014", "mus-011", "gen-010", "vid-29", "dep-016", "pel-021", "pal-021"]
   },
   51: {
     id: "dia_51",
     dia: 51,
     nombre: "Operación Ícaro",
     fecha: "27 dic 2026",
-    prompts: ["gen-008", "vid-14", "dep-008", "mus-020", "geo-015", "pal-019", "pel-024"]
+    prompts: ["gen-007", "vid-24", "dep-021", "mus-029", "geo-020", "pal-018", "pel-015"]
   },
   52: {
     id: "dia_52",
     dia: 52,
     nombre: "Operación Jano",
     fecha: "28 dic 2026",
-    prompts: ["mus-025", "pel-009", "dep-003", "gen-013", "vid-02", "geo-021", "pal-020"]
+    prompts: ["mus-030", "pel-024", "dep-022", "gen-015", "vid-07", "geo-029", "pal-028"]
   },
   53: {
     id: "dia_53",
     dia: 53,
     nombre: "Operación Kriptón",
     fecha: "29 dic 2026",
-    prompts: ["dep-017", "pal-032", "mus-028", "geo-004", "gen-004", "vid-05", "pel-032"]
+    prompts: ["dep-026", "pal-032", "mus-031", "geo-022", "gen-005", "vid-08", "pel-032"]
   },
   54: {
     id: "dia_54",
     dia: 54,
     nombre: "Operación Leviatán",
     fecha: "30 dic 2026",
-    prompts: ["dep-019", "pal-022", "vid-17", "pel-014", "geo-009", "mus-027", "gen-005"]
+    prompts: ["dep-031", "pal-029", "vid-13", "pel-025", "geo-027", "mus-026", "gen-009"]
   },
   55: {
     id: "dia_55",
     dia: 55,
     nombre: "Operación Monolito",
     fecha: "31 dic 2026",
-    prompts: ["pal-014", "mus-002", "geo-022", "dep-005", "gen-019", "vid-08", "pel-018"]
+    prompts: ["pal-025", "mus-022", "geo-032", "dep-023", "gen-027", "vid-10", "pel-031"]
   },
   56: {
     id: "dia_56",
     dia: 56,
     nombre: "Operación Nébula",
     fecha: "1 ene 2027",
-    prompts: ["pal-027", "dep-010", "vid-16", "geo-007", "pel-020", "mus-011", "gen-006"]
+    prompts: ["pal-027", "dep-028", "vid-22", "geo-030", "pel-029", "mus-025", "gen-018"]
   },
   57: {
     id: "dia_57",
     dia: 57,
     nombre: "Operación Ónice",
     fecha: "2 ene 2027",
-    prompts: ["dep-023", "pal-011", "vid-06", "geo-025", "gen-031", "pel-029", "mus-012"]
+    prompts: ["dep-024", "pal-024", "vid-06", "geo-023", "gen-034", "pel-027", "mus-027"]
   },
   58: {
     id: "dia_58",
     dia: 58,
     nombre: "Operación Pegaso",
     fecha: "3 ene 2027",
-    prompts: ["geo-019", "gen-011", "dep-020", "vid-13", "mus-032", "pel-006", "pal-003"]
+    prompts: ["geo-026", "gen-022", "dep-032", "vid-16", "mus-023", "pel-023", "pal-022"]
   },
   59: {
     id: "dia_59",
     dia: 59,
     nombre: "Operación Quásar",
     fecha: "4 ene 2027",
-    prompts: ["dep-001", "pel-010", "vid-07", "pal-005", "gen-035", "mus-005", "geo-024"]
+    prompts: ["dep-025", "pel-026", "vid-14", "pal-026", "gen-036", "mus-024", "geo-031"]
   },
   60: {
     id: "dia_60",
     dia: 60,
     nombre: "Operación Rubicón",
     fecha: "5 ene 2027",
-    prompts: ["gen-003", "geo-012", "pel-030", "mus-019", "pal-026", "vid-15", "dep-009"]
+    prompts: ["gen-021", "geo-024", "pel-028", "mus-032", "pal-031", "vid-20", "dep-027"]
   }
 };
 DAILY_MISSIONS.dia_1 = DAILY_MISSIONS[1];
@@ -4238,7 +4238,9 @@ const PROMPTS = [
       "celine song": 65, "neil jordan": 65, "peter weir": 65, "luc besson": 65, "jean pierre jeunet": 65, "michel gondry": 65,
       "gaspar noe": 65, "jacques audiard": 65, "rob reiner": 65, "chris columbus": 65, "richard donner": 65, "daniel calparsoro": 85,
       "montxo armendariz": 85, "pablo larrain": 85, "sebastian lelio": 85, "juan jose campanella": 85, "damian szifron": 85, "charlie kaufman": 85,
-      "joe dante": 85, "ivan reitman": 85, "john landis": 85, "bob fosse": 85, "sergio corbucci": 85
+      "joe dante": 85, "ivan reitman": 85, "john landis": 85, "bob fosse": 85, "sergio corbucci": 85, "markiplier": 85,
+      "el markiplier": 85, "mark fischbach": 85, "mark edward fischbach": 85, "rubius": 85, "el rubius": 85, "elrubius": 85,
+      "elrubiusomg": 85, "ruben doblas": 85, "ruben doblas gundersen": 85
     }
   },
   {
@@ -7665,7 +7667,10 @@ const PROMPTS = [
       "esfinge de guiza": 25, "versailles": 25, "neuschwanstein": 25, "moais de pascua": 25, "puente de bizkaia": 45, "san juan de gaztelugatxe": 45,
       "catedral de barcelona": 65, "santa maria del mar": 65, "alcazaba de malaga": 65, "alcazaba de almeria": 65, "castillo de cardona": 65, "castillo de xativa": 65,
       "palacio real de olite": 65, "monasterio de piedra": 65, "real sitio de aranjuez": 65, "palacio de la granja": 65, "basilica de covadonga": 85, "santuario de aranzazu": 85,
-      "teatro real": 85, "palacio de comunicaciones": 85, "arco de constantino": 85, "manneken pis": 85
+      "teatro real": 85, "palacio de comunicaciones": 85, "arco de constantino": 85, "manneken pis": 85, "catedral de alejandro nevski": 100, "la catedral de alejandro nevski": 100,
+      "catedral alejandro nevski": 100, "la catedral alejandro nevski": 100, "catedral de alexander nevski": 100, "la catedral de alexander nevski": 100, "catedral alexander nevski": 100, "la catedral alexander nevski": 100,
+      "catedral de alexander nevsky": 100, "la catedral de alexander nevsky": 100, "catedral alexander nevsky": 100, "la catedral alexander nevsky": 100, "catedral de alejandro nevsky": 100, "la catedral de alejandro nevsky": 100,
+      "catedral alejandro nevsky": 100, "la catedral alejandro nevsky": 100, "alejandro nevski": 100, "alexander nevski": 100, "alexander nevsky": 100, "alejandro nevsky": 100
     }
   },
   /* ----- Dossier Geografía · Capítulo 2: Geografía Nacional e Ibérica ----- */
@@ -9207,7 +9212,8 @@ const PROMPTS = [
       "el toro enamorado de la luna": 65, "vereda de la puerta de atras": 65, "casa por el tejado": 65, "chispa adecuada": 65, "quien le importa": 65, "camisa negra": 65,
       "leyenda del tiempo": 65, "algo de mi": 85, "perdoname": 85, "cartas amarillas": 85, "años 80": 85, "standby": 85,
       "dolores se llamaba lola": 85, "todo a cien": 85, "alba": 85, "rayo de sol": 85, "baul de los recuerdos": 85, "mujer de verde": 85,
-      "acto": 100, "rockeros van al infierno": 100, "roce de tu cuerpo": 100
+      "acto": 100, "rockeros van al infierno": 100, "roce de tu cuerpo": 100, "paquito chocolatero": 10, "el paquito chocolatero": 10, "pasodoble paquito el chocolatero": 10,
+      "pasodoble paquito chocolatero": 10
     }
   },
   {
@@ -9286,7 +9292,8 @@ const PROMPTS = [
       "outlook": 85, "dgtl": 85, "lollapalooza berlin": 85, "hurricane": 85, "melt": 85, "falls festival": 85,
       "creamfields uk": 85, "green man": 85, "latitude": 85, "t in the park": 85, "bst hyde park": 85, "oyafestivalen": 85,
       "way out west": 85, "flow festival": 85, "off festival": 85, "opener": 85, "colours of ostrava": 85, "pohoda": 85,
-      "nos primavera sound": 85
+      "nos primavera sound": 85, "electrolunch": 85, "el electrolunch": 85, "electro lunch": 85, "el electro lunch": 85, "electrolunch sevilla": 85,
+      "festival electrolunch": 85, "festival electro lunch": 85
     }
   },
   {
